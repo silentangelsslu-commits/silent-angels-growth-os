@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Silent Angels — Growth OS</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg-primary:#ffffff;--bg-secondary:#f8f8f8;--bg-tertiary:#f2f2f0;
+  --text-primary:#0a0a0a;--text-secondary:#666;--text-tertiary:#999;
+  --border:rgba(0,0,0,0.1);--border-hover:rgba(0,0,0,0.2);
+  --success:#16a34a;--success-bg:#f0fdf4;
+  --warning:#ca8a04;--warning-bg:#fefce8;
+  --danger:#dc2626;--danger-bg:#fef2f2;
+  --info:#2563eb;--info-bg:#eff6ff;
+  --accent:#c8ff00;--accent-dark:#0a0a0a;
+  --radius:8px;--radius-lg:12px;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg-primary:#1a1a1a;--bg-secondary:#242424;--bg-tertiary:#111;
+    --text-primary:#f0f0f0;--text-secondary:#999;--text-tertiary:#666;
+    --border:rgba(255,255,255,0.1);--border-hover:rgba(255,255,255,0.2);
+    --success:#4ade80;--success-bg:#052e16;
+    --warning:#facc15;--warning-bg:#1c1400;
+    --danger:#f87171;--danger-bg:#1c0000;
+    --info:#60a5fa;--info-bg:#0c1a3a;
+  }
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg-tertiary);color:var(--text-primary)}
+.app{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:220px;flex-shrink:0;background:var(--bg-primary);border-right:0.5px solid var(--border);display:flex;flex-direction:column}
+.logo{padding:20px 18px 16px;border-bottom:0.5px solid var(--border)}
+.logo-mark{display:flex;align-items:center;gap:8px}
+.logo-icon{width:28px;height:28px;background:#0a0a0a;border-radius:6px;display:flex;align-items:center;justify-content:center}
+.logo-icon span{color:#c8ff00;font-size:13px;font-weight:500}
+.logo-text{font-size:13px;font-weight:500;color:var(--text-primary)}
+.logo-sub{font-size:11px;color:var(--text-secondary)}
+.nav{padding:12px 10px;flex:1}
+.nav-section{font-size:10px;font-weight:500;color:var(--text-tertiary);letter-spacing:0.08em;text-transform:uppercase;padding:0 8px;margin:16px 0 6px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--radius);cursor:pointer;font-size:13px;color:var(--text-secondary);transition:all 0.15s;margin-bottom:1px}
+.nav-item:hover{background:var(--bg-secondary);color:var(--text-primary)}
+.nav-item.active{background:#0a0a0a;color:#c8ff00}
+.nav-item i{font-size:16px;width:16px}
+.nav-badge{margin-left:auto;background:var(--danger-bg);color:var(--danger);font-size:10px;font-weight:500;padding:1px 6px;border-radius:10px}
+.main{flex:1;overflow:hidden;display:flex;flex-direction:column}
+.topbar{height:56px;background:var(--bg-primary);border-bottom:0.5px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:16px;flex-shrink:0}
+.page-title{font-size:15px;font-weight:500;color:var(--text-primary);flex:1}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--radius);font-size:13px;cursor:pointer;border:0.5px solid var(--border-hover);background:var(--bg-primary);color:var(--text-primary);transition:all 0.15s;font-family:inherit}
+.btn:hover{background:var(--bg-secondary)}
+.btn-primary{background:#0a0a0a;color:#c8ff00;border-color:#0a0a0a}
+.btn-primary:hover{background:#222;border-color:#222}
+.btn i{font-size:14px}
+.content{flex:1;overflow-y:auto;padding:24px}
+.page{display:none}
+.page.active{display:block}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+.stat-card{background:var(--bg-secondary);border-radius:var(--radius);padding:16px}
+.stat-label{font-size:12px;color:var(--text-secondary);margin-bottom:6px}
+.stat-value{font-size:24px;font-weight:500;color:var(--text-primary);line-height:1}
+.stat-delta{font-size:12px;color:var(--success);margin-top:4px}
+.stat-delta.neg{color:var(--danger)}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.section-title{font-size:14px;font-weight:500;color:var(--text-primary)}
+.card{background:var(--bg-primary);border:0.5px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:20px}
+.card-body{padding:16px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead tr{border-bottom:0.5px solid var(--border)}
+thead th{text-align:left;padding:10px 12px;font-size:11px;font-weight:500;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.06em}
+tbody tr{border-bottom:0.5px solid var(--border);transition:background 0.1s;cursor:pointer}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:var(--bg-secondary)}
+td{padding:11px 12px;color:var(--text-primary)}
+.badge{display:inline-flex;align-items:center;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:500}
+.badge-green{background:var(--success-bg);color:var(--success)}
+.badge-amber{background:var(--warning-bg);color:var(--warning)}
+.badge-red{background:var(--danger-bg);color:var(--danger)}
+.badge-blue{background:var(--info-bg);color:var(--info)}
+.badge-gray{background:var(--bg-secondary);color:var(--text-secondary)}
+.pipeline-cols{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;min-height:400px}
+.pipeline-col{background:var(--bg-secondary);border-radius:var(--radius-lg);padding:12px}
+.col-header{font-size:12px;font-weight:500;color:var(--text-secondary);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
+.col-count{background:var(--bg-primary);border:0.5px solid var(--border);color:var(--text-secondary);font-size:10px;padding:1px 6px;border-radius:10px}
+.deal-card{background:var(--bg-primary);border:0.5px solid var(--border);border-radius:var(--radius);padding:10px;margin-bottom:8px;cursor:pointer;transition:all 0.15s}
+.deal-card:hover{border-color:var(--border-hover)}
+.deal-name{font-size:13px;font-weight:500;color:var(--text-primary);margin-bottom:3px}
+.deal-meta{font-size:11px;color:var(--text-secondary)}
+.deal-value{font-size:12px;font-weight:500;color:var(--success);margin-top:5px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-group.full{grid-column:1/-1}
+label{font-size:12px;color:var(--text-secondary);font-weight:500}
+input,select,textarea{width:100%;padding:8px 10px;border:0.5px solid var(--border-hover);border-radius:var(--radius);font-size:13px;background:var(--bg-primary);color:var(--text-primary);font-family:inherit}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#0a0a0a;box-shadow:0 0 0 2px rgba(0,0,0,0.05)}
+textarea{resize:vertical;min-height:80px}
+.seq-step{display:flex;align-items:flex-start;gap:12px;padding:12px;background:var(--bg-primary);border:0.5px solid var(--border);border-radius:var(--radius);margin-bottom:8px}
+.seq-day{width:36px;height:36px;background:var(--bg-secondary);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:11px;font-weight:500;color:var(--text-secondary)}
+.seq-content{flex:1}
+.seq-title{font-size:13px;font-weight:500;color:var(--text-primary);margin-bottom:2px}
+.seq-body{font-size:12px;color:var(--text-secondary);line-height:1.5}
+.onboard-step{display:flex;align-items:center;gap:14px;padding:14px 16px;border-bottom:0.5px solid var(--border)}
+.onboard-step:last-child{border-bottom:none}
+.step-num{width:28px;height:28px;border-radius:50%;background:var(--bg-secondary);border:0.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;color:var(--text-secondary);flex-shrink:0}
+.step-num.done{background:#0a0a0a;color:#c8ff00;border-color:#0a0a0a}
+.step-info{flex:1}
+.step-name{font-size:13px;font-weight:500;color:var(--text-primary)}
+.step-desc{font-size:12px;color:var(--text-secondary);margin-top:1px}
+.proposal-preview{background:var(--bg-secondary);border-radius:var(--radius-lg);padding:20px;font-size:13px;line-height:1.7;color:var(--text-primary)}
+.proposal-preview h3{font-size:16px;font-weight:500;margin-bottom:4px}
+.prop-sub{font-size:12px;color:var(--text-secondary);margin-bottom:16px}
+.prop-section{margin-bottom:14px}
+.prop-label{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-tertiary);margin-bottom:4px}
+.tabs{display:flex;gap:2px;background:var(--bg-secondary);padding:3px;border-radius:var(--radius);margin-bottom:20px;width:fit-content}
+.tab{padding:6px 14px;border-radius:6px;font-size:13px;cursor:pointer;color:var(--text-secondary);transition:all 0.15s}
+.tab.active{background:var(--bg-primary);color:var(--text-primary);box-shadow:0 1px 2px rgba(0,0,0,0.06)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.progress-bar{height:4px;background:var(--bg-secondary);border-radius:2px;overflow:hidden;margin-top:8px}
+.progress-fill{height:100%;background:#0a0a0a;border-radius:2px}
+.activity-item{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:0.5px solid var(--border)}
+.activity-item:last-child{border-bottom:none}
+.activity-icon{width:28px;height:28px;background:var(--bg-secondary);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.activity-icon i{font-size:14px;color:var(--text-secondary)}
+.activity-text{flex:1;font-size:13px;color:var(--text-primary);line-height:1.4}
+.activity-time{font-size:11px;color:var(--text-tertiary)}
+.empty{text-align:center;padding:48px 24px;color:var(--text-secondary);font-size:13px}
+.empty i{font-size:32px;display:block;margin-bottom:10px;opacity:0.4}
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.4);display:none;align-items:center;justify-content:center;z-index:100}
+.modal-backdrop.open{display:flex}
+.modal{background:var(--bg-primary);border-radius:var(--radius-lg);border:0.5px solid var(--border);width:520px;max-height:85vh;overflow-y:auto}
+.modal-head{padding:18px 20px;border-bottom:0.5px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-size:15px;font-weight:500;color:var(--text-primary)}
+.modal-body{padding:20px}
+.modal-foot{padding:14px 20px;border-top:0.5px solid var(--border);display:flex;justify-content:flex-end;gap:8px}
+.close-btn{background:none;border:none;cursor:pointer;color:var(--text-secondary);font-size:18px;display:flex}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="sidebar">
+    <div class="logo">
+      <div class="logo-mark">
+        <div class="logo-icon"><span>SA</span></div>
+        <div>
+          <div class="logo-text">Silent Angels</div>
+          <div class="logo-sub">Growth OS</div>
+        </div>
+      </div>
+    </div>
+    <nav class="nav">
+      <div class="nav-section">Core</div>
+      <div class="nav-item active" onclick="nav('dashboard',this)"><i class="ti ti-layout-dashboard"></i> Dashboard</div>
+      <div class="nav-item" onclick="nav('pipeline',this)"><i class="ti ti-layout-kanban"></i> Pipeline <span class="nav-badge" id="pipe-badge">0</span></div>
+      <div class="nav-item" onclick="nav('leads',this)"><i class="ti ti-users"></i> Leads</div>
+      <div class="nav-section">Automation</div>
+      <div class="nav-item" onclick="nav('outreach',this)"><i class="ti ti-send"></i> Outreach Sequences</div>
+      <div class="nav-item" onclick="nav('onboarding',this)"><i class="ti ti-checklist"></i> Client Onboarding</div>
+      <div class="nav-item" onclick="nav('proposals',this)"><i class="ti ti-file-text"></i> Proposals</div>
+      <div class="nav-section">Reports</div>
+      <div class="nav-item" onclick="nav('reports',this)"><i class="ti ti-chart-bar"></i> Ad Reports</div>
+    </nav>
+  </div>
+  <div class="main">
+    <div class="topbar">
+      <span class="page-title" id="page-title">Dashboard</span>
+      <div style="display:flex;align-items:center;gap:8px">
+        <button class="btn btn-primary" onclick="openModal('add-lead')"><i class="ti ti-plus"></i> Add Lead</button>
+      </div>
+    </div>
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div class="page active" id="page-dashboard">
+        <div class="stat-grid">
+          <div class="stat-card"><div class="stat-label">MRR</div><div class="stat-value" id="mrr-val">$0</div><div class="stat-delta">Target: $5,000</div></div>
+          <div class="stat-card"><div class="stat-label">Active leads</div><div class="stat-value" id="lead-count">0</div><div class="stat-delta" id="lead-delta">Add your first lead</div></div>
+          <div class="stat-card"><div class="stat-label">Pipeline value</div><div class="stat-value" id="pipe-val">$0</div><div class="stat-delta">Open deals</div></div>
+          <div class="stat-card"><div class="stat-label">Follow-ups due</div><div class="stat-value" id="followup-count">0</div><div class="stat-delta neg" id="followup-label">Nothing due</div></div>
+        </div>
+        <div class="two-col">
+          <div>
+            <div class="section-header"><span class="section-title">Recent activity</span></div>
+            <div class="card"><div class="card-body" id="activity-feed"><div class="empty"><i class="ti ti-activity"></i>Activity shows here as you add leads and move deals</div></div></div>
+          </div>
+          <div>
+            <div class="section-header"><span class="section-title">MRR progress</span></div>
+            <div class="card"><div class="card-body">
+              <div style="margin-bottom:16px">
+                <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-secondary);margin-bottom:4px"><span>$0</span><span>$5,000 goal</span></div>
+                <div class="progress-bar"><div class="progress-fill" id="mrr-progress" style="width:0%"></div></div>
+              </div>
+              <div style="font-size:12px;color:var(--text-secondary);margin-bottom:8px">Retainer goal: 5–10 clients</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap" id="retainer-dots"></div>
+            </div></div>
+            <div class="section-header"><span class="section-title">Quick actions</span></div>
+            <div class="card"><div class="card-body" style="display:flex;flex-direction:column;gap:8px">
+              <button class="btn" style="justify-content:flex-start" onclick="nav('outreach',document.querySelectorAll('.nav-item')[3])"><i class="ti ti-send"></i> Start outreach sequence</button>
+              <button class="btn" style="justify-content:flex-start" onclick="nav('proposals',document.querySelectorAll('.nav-item')[5])"><i class="ti ti-file-text"></i> Generate a proposal</button>
+              <button class="btn" style="justify-content:flex-start" onclick="nav('onboarding',document.querySelectorAll('.nav-item')[4])"><i class="ti ti-checklist"></i> Onboard a client</button>
+              <button class="btn" style="justify-content:flex-start" onclick="nav('reports',document.querySelectorAll('.nav-item')[6])"><i class="ti ti-chart-bar"></i> Build a client report</button>
+            </div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PIPELINE -->
+      <div class="page" id="page-pipeline">
+        <div class="pipeline-cols">
+          <div class="pipeline-col"><div class="col-header">Contacted <span class="col-count" id="col-contacted">0</span></div><div id="stage-contacted"></div></div>
+          <div class="pipeline-col"><div class="col-header">Interested <span class="col-count" id="col-interested">0</span></div><div id="stage-interested"></div></div>
+          <div class="pipeline-col"><div class="col-header">Proposal sent <span class="col-count" id="col-proposal">0</span></div><div id="stage-proposal"></div></div>
+          <div class="pipeline-col"><div class="col-header">Closed <span class="col-count" id="col-closed">0</span></div><div id="stage-closed"></div></div>
+        </div>
+      </div>
+
+      <!-- LEADS -->
+      <div class="page" id="page-leads">
+        <div class="section-header"><span class="section-title">All leads</span><button class="btn btn-primary" onclick="openModal('add-lead')"><i class="ti ti-plus"></i> Add lead</button></div>
+        <div class="card">
+          <table>
+            <thead><tr><th>Name</th><th>Business</th><th>Stage</th><th>Value/mo</th><th>Follow-up</th><th>Source</th></tr></thead>
+            <tbody id="leads-table"><tr><td colspan="6" style="text-align:center;padding:32px;color:var(--text-secondary)">No leads yet — add one above</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- OUTREACH -->
+      <div class="page" id="page-outreach">
+        <div class="tabs">
+          <div class="tab active" onclick="switchTab('outreach','instagram',this)">Instagram DMs</div>
+          <div class="tab" onclick="switchTab('outreach','email',this)">Email</div>
+          <div class="tab" onclick="switchTab('outreach','followup',this)">Follow-up cadence</div>
+        </div>
+        <div id="outreach-instagram">
+          <div class="section-header"><span class="section-title">Instagram DM sequence (5-touch)</span></div>
+          <div class="seq-step"><div class="seq-day">D1</div><div class="seq-content"><div class="seq-title">First touch — curiosity hook</div><div class="seq-body">"Hey [Name] — saw what you're doing with [Business]. Quick question: are you running any paid ads right now or all organic?"</div></div></div>
+          <div class="seq-step"><div class="seq-day">D3</div><div class="seq-content"><div class="seq-title">Value drop — no pitch</div><div class="seq-body">"Most businesses in [niche] here are leaving money on the table with Meta ads. Not a pitch — just curious if you've tested it."</div></div></div>
+          <div class="seq-step"><div class="seq-day">D6</div><div class="seq-content"><div class="seq-title">Social proof</div><div class="seq-body">"We just helped a [similar business type] get [outcome] in [timeframe]. Happy to show you what that looked like — worth 15 mins?"</div></div></div>
+          <div class="seq-step"><div class="seq-day">D10</div><div class="seq-content"><div class="seq-title">Soft close</div><div class="seq-body">"Last reach out — if you ever want to look at what paid ads could do for [Business], just reply 'interested' and I'll send a breakdown."</div></div></div>
+          <div class="seq-step"><div class="seq-day">D21</div><div class="seq-content"><div class="seq-title">Re-engage (cold)</div><div class="seq-body">"Circling back after a few weeks. Still open to that conversation whenever it makes sense for you."</div></div></div>
+        </div>
+        <div id="outreach-email" style="display:none">
+          <div class="section-header"><span class="section-title">Cold email sequence (3-touch)</span></div>
+          <div class="seq-step"><div class="seq-day">D1</div><div class="seq-content"><div class="seq-title">Cold intro — problem-first</div><div class="seq-body">Subject: "Quick question about [Business] ads" — Lead with their problem, one specific observation, one clear ask. Under 60 words.</div></div></div>
+          <div class="seq-step"><div class="seq-day">D4</div><div class="seq-content"><div class="seq-title">Follow-up — value add</div><div class="seq-body">Subject: "Re: Quick question" — Share one insight relevant to their niche. Under 40 words. No apology for following up.</div></div></div>
+          <div class="seq-step"><div class="seq-day">D9</div><div class="seq-content"><div class="seq-title">Break-up email</div><div class="seq-body">Subject: "Closing the loop" — "Last email on this. If timing's off, no worries — just reply if it ever makes sense." 2 sentences max.</div></div></div>
+        </div>
+        <div id="outreach-followup" style="display:none">
+          <div class="card"><div class="card-body" style="font-size:13px;line-height:1.8">
+            <div style="margin-bottom:12px"><strong>No reply after touch 1:</strong> Wait 3 days. Send touch 2 without referencing the first message.</div>
+            <div style="margin-bottom:12px"><strong>Opened but no reply:</strong> Wait 2 days. Change the angle — different hook, same offer.</div>
+            <div style="margin-bottom:12px"><strong>"Not right now":</strong> Add to 30-day re-engage list. Don't chase again until then.</div>
+            <div style="margin-bottom:12px"><strong>"Send more info":</strong> Send proposal within 2 hours. Strike while hot.</div>
+            <div><strong>After proposal sent:</strong> Follow up day 3, day 7, then move to "Stalled" if no reply by day 14.</div>
+          </div></div>
+        </div>
+      </div>
+
+      <!-- ONBOARDING -->
+      <div class="page" id="page-onboarding">
+        <div class="section-header"><span class="section-title">Client onboarding checklist</span></div>
+        <div class="card">
+          <div class="onboard-step"><div class="step-num done" id="os1"><i class="ti ti-check" style="font-size:13px"></i></div><div class="step-info"><div class="step-name">Contract signed</div><div class="step-desc">Send contract via email. Collect signed copy before any work starts.</div></div><span class="badge badge-green">Done</span></div>
+          <div class="onboard-step"><div class="step-num" id="os2">2</div><div class="step-info"><div class="step-name">Invoice sent — first month</div><div class="step-desc">Send retainer invoice before kickoff call. Payment confirmed = green light.</div></div><button class="btn" style="font-size:12px;padding:4px 10px" onclick="markDone('os2',this)">Mark done</button></div>
+          <div class="onboard-step"><div class="step-num" id="os3">3</div><div class="step-info"><div class="step-name">Meta Business access collected</div><div class="step-desc">Request Partner access to Ad Account, Business Manager, and Pixel. Don't start without it.</div></div><button class="btn" style="font-size:12px;padding:4px 10px" onclick="markDone('os3',this)">Mark done</button></div>
+          <div class="onboard-step"><div class="step-num" id="os4">4</div><div class="step-info"><div class="step-name">Page & asset access confirmed</div><div class="step-desc">Facebook Page, Instagram account, existing creative assets or brand kit.</div></div><button class="btn" style="font-size:12px;padding:4px 10px" onclick="markDone('os4',this)">Mark done</button></div>
+          <div class="onboard-step"><div class="step-num" id="os5">5</div><div class="step-info"><div class="step-name">Kickoff call completed</div><div class="step-desc">Goals, target audience, budget, reporting cadence, point of contact confirmed.</div></div><button class="btn" style="font-size:12px;padding:4px 10px" onclick="markDone('os5',this)">Mark done</button></div>
+          <div class="onboard-step"><div class="step-num" id="os6">6</div><div class="step-info"><div class="step-name">30-day plan delivered</div><div class="step-desc">Campaign structure, ad strategy, creative brief sent to client for sign-off.</div></div><button class="btn" style="font-size:12px;padding:4px 10px" onclick="markDone('os6',this)">Mark done</button></div>
+          <div class="onboard-step"><div class="step-num" id="os7">7</div><div class="step-info"><div class="step-name">Campaigns live</div><div class="step-desc">Ads launched, pixel confirmed firing, baseline metrics logged.</div></div><button class="btn" style="font-size:12px;padding:4px 10px" onclick="markDone('os7',this)">Mark done</button></div>
+          <div class="onboard-step"><div class="step-num" id="os8">8</div><div class="step-info"><div class="step-name">First weekly report sent</div><div class="step-desc">Results, what's working, what we're testing next. Client sees value fast.</div></div><button class="btn" style="font-size:12px;padding:4px 10px" onclick="markDone('os8',this)">Mark done</button></div>
+        </div>
+      </div>
+
+      <!-- PROPOSALS -->
+      <div class="page" id="page-proposals">
+        <div class="two-col">
+          <div>
+            <div class="section-header"><span class="section-title">Proposal builder</span></div>
+            <div class="card"><div class="card-body">
+              <div class="form-grid">
+                <div class="form-group full"><label>Client name</label><input type="text" id="prop-client" placeholder="Sunrise Bakery" oninput="updateProposal()"></div>
+                <div class="form-group"><label>Service offered</label><select id="prop-service" onchange="updateProposal()"><option>Meta Ads Management</option><option>Content Creation</option><option>Social Media Management</option><option>Full Growth Package</option></select></div>
+                <div class="form-group"><label>Monthly retainer ($)</label><input type="number" id="prop-price" placeholder="1500" oninput="updateProposal()"></div>
+                <div class="form-group"><label>Ad spend budget ($)</label><input type="number" id="prop-spend" placeholder="500" oninput="updateProposal()"></div>
+                <div class="form-group"><label>Contract length</label><select id="prop-term" onchange="updateProposal()"><option>Month-to-month</option><option>3 months</option><option>6 months</option><option>12 months</option></select></div>
+                <div class="form-group full"><label>Deliverables (one per line)</label><textarea id="prop-deliverables" rows="4" placeholder="Campaign setup & structure&#10;Weekly performance reports&#10;Ad creative (2 sets/month)&#10;Monthly strategy call" oninput="updateProposal()"></textarea></div>
+              </div>
+            </div></div>
+          </div>
+          <div>
+            <div class="section-header"><span class="section-title">Live preview</span></div>
+            <div class="proposal-preview">
+              <h3 id="prev-title">Proposal — [Client Name]</h3>
+              <div class="prop-sub">Silent Angels SLU · Performance Marketing</div>
+              <div class="prop-section"><div class="prop-label">Service</div><div id="prev-service">Meta Ads Management</div></div>
+              <div class="prop-section"><div class="prop-label">Investment</div><div id="prev-price">$— /month retainer</div></div>
+              <div class="prop-section"><div class="prop-label">Term</div><div id="prev-term">Month-to-month</div></div>
+              <div class="prop-section"><div class="prop-label">Deliverables</div><div id="prev-deliverables" style="white-space:pre-line;color:var(--text-secondary)">Fill in the form to build your proposal</div></div>
+              <div class="prop-section"><div class="prop-label">Next step</div><div>Reply to confirm, or let's jump on a 20-min call to finalize.</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- REPORTS -->
+      <div class="page" id="page-reports">
+        <div class="section-header"><span class="section-title">Ad report builder</span></div>
+        <div class="two-col">
+          <div class="card"><div class="card-body">
+            <div class="form-grid">
+              <div class="form-group full"><label>Client name</label><input type="text" id="rep-client" placeholder="Sunrise Bakery"></div>
+              <div class="form-group"><label>Reporting period</label><input type="text" id="rep-period" placeholder="June 1–15, 2026"></div>
+              <div class="form-group"><label>Ad spend ($)</label><input type="number" id="rep-spend" placeholder="500"></div>
+              <div class="form-group"><label>Revenue / results ($)</label><input type="number" id="rep-revenue" placeholder="2500"></div>
+              <div class="form-group"><label>Impressions</label><input type="number" id="rep-impr" placeholder="45000"></div>
+              <div class="form-group"><label>Clicks</label><input type="number" id="rep-clicks" placeholder="1200"></div>
+              <div class="form-group"><label>Leads / conversions</label><input type="number" id="rep-leads2" placeholder="38"></div>
+              <div class="form-group"><label>Cost per lead ($)</label><input type="number" id="rep-cpl" placeholder="13.16"></div>
+              <div class="form-group full"><label>What worked</label><textarea id="rep-worked" placeholder="Top performing ad: lifestyle creative with UGC hook. CTR 4.2% vs 1.8% benchmark."></textarea></div>
+              <div class="form-group full"><label>What we're testing next</label><textarea id="rep-next" placeholder="Retargeting warm audiences. Testing video vs static for awareness phase."></textarea></div>
+            </div>
+            <div style="margin-top:14px">
+              <button class="btn btn-primary" onclick="generateReport()">Build report</button>
+            </div>
+          </div></div>
+          <div id="report-preview" style="display:none">
+            <div class="stat-grid" style="grid-template-columns:1fr 1fr;margin-bottom:16px">
+              <div class="stat-card"><div class="stat-label">ROAS</div><div class="stat-value" id="rp-roas">—</div><div class="stat-delta">Revenue per $1 spent</div></div>
+              <div class="stat-card"><div class="stat-label">CTR</div><div class="stat-value" id="rp-ctr">—</div><div class="stat-delta">Click-through rate</div></div>
+              <div class="stat-card"><div class="stat-label">Cost per lead</div><div class="stat-value" id="rp-cpl2">—</div><div class="stat-delta">Avg per conversion</div></div>
+              <div class="stat-card"><div class="stat-label">Total leads</div><div class="stat-value" id="rp-leads">—</div><div class="stat-delta">This period</div></div>
+            </div>
+            <div class="card"><div class="card-body" style="font-size:13px;line-height:1.7">
+              <div style="font-weight:500;margin-bottom:8px" id="rp-headline"></div>
+              <div style="color:var(--text-secondary);margin-bottom:12px" id="rp-worked-out"></div>
+              <div style="font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-tertiary);margin-bottom:4px">Next steps</div>
+              <div style="color:var(--text-secondary)" id="rp-next-out"></div>
+            </div></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-backdrop" id="modal-add-lead">
+  <div class="modal">
+    <div class="modal-head"><span class="modal-title">Add lead</span><button class="close-btn" onclick="closeModal('add-lead')"><i class="ti ti-x"></i></button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>Contact name</label><input type="text" id="lead-name" placeholder="Maria Johnson"></div>
+        <div class="form-group"><label>Business name</label><input type="text" id="lead-biz" placeholder="Sunrise Bakery"></div>
+        <div class="form-group"><label>Source</label><select id="lead-source"><option>Instagram DM</option><option>Referral</option><option>Cold email</option><option>Inbound</option><option>Other</option></select></div>
+        <div class="form-group"><label>Stage</label><select id="lead-stage"><option value="contacted">Contacted</option><option value="interested">Interested</option><option value="proposal">Proposal sent</option></select></div>
+        <div class="form-group"><label>Monthly value ($)</label><input type="number" id="lead-value" placeholder="1500"></div>
+        <div class="form-group"><label>Follow-up date</label><input type="date" id="lead-followup"></div>
+        <div class="form-group full"><label>Notes</label><textarea id="lead-notes" rows="2" placeholder="Context, where they are in the conversation..."></textarea></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('add-lead')">Cancel</button>
+      <button class="btn btn-primary" onclick="addLead()">Add lead</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var leads=[];
+var activityLog=[];
+
+function nav(page,el){
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});
+  document.querySelectorAll('.nav-item').forEach(function(n){n.classList.remove('active')});
+  document.getElementById('page-'+page).classList.add('active');
+  if(el)el.classList.add('active');
+  var titles={dashboard:'Dashboard',pipeline:'Pipeline',leads:'Leads',outreach:'Outreach Sequences',onboarding:'Client Onboarding',proposals:'Proposals',reports:'Ad Reports'};
+  document.getElementById('page-title').textContent=titles[page]||page;
+  if(page==='pipeline')renderPipeline();
+  if(page==='leads')renderLeads();
+}
+
+function openModal(id){document.getElementById('modal-'+id).classList.add('open')}
+function closeModal(id){document.getElementById('modal-'+id).classList.remove('open')}
+
+function addLead(){
+  var name=document.getElementById('lead-name').value.trim();
+  var biz=document.getElementById('lead-biz').value.trim();
+  if(!name&&!biz){alert('Add at least a name or business');return;}
+  var lead={id:Date.now(),name:name||biz,biz:biz||name,source:document.getElementById('lead-source').value,stage:document.getElementById('lead-stage').value,value:parseInt(document.getElementById('lead-value').value)||0,followup:document.getElementById('lead-followup').value,notes:document.getElementById('lead-notes').value};
+  leads.push(lead);
+  addActivity('user','Added lead: '+lead.name+' — '+lead.biz,'just now');
+  closeModal('add-lead');
+  ['lead-name','lead-biz','lead-value','lead-followup','lead-notes'].forEach(function(id){document.getElementById(id).value='';});
+  saveData();updateDashboard();renderPipeline();renderLeads();
+}
+
+function addActivity(type,text,time){
+  var icons={user:'ti-user-plus',deal:'ti-currency-dollar',check:'ti-check'};
+  activityLog.unshift({icon:icons[type]||'ti-activity',text:text,time:time});
+  if(activityLog.length>8)activityLog.pop();
+  renderActivity();
+}
+
+function renderActivity(){
+  var feed=document.getElementById('activity-feed');
+  if(!activityLog.length){feed.innerHTML='<div class="empty"><i class="ti ti-activity"></i>Activity shows here</div>';return;}
+  feed.innerHTML=activityLog.map(function(a){return '<div class="activity-item"><div class="activity-icon"><i class="ti '+a.icon+'"></i></div><div class="activity-text">'+a.text+'<div class="activity-time">'+a.time+'</div></div></div>';}).join('');
+}
+
+function updateDashboard(){
+  var total=leads.length;
+  var pipeVal=leads.filter(function(l){return l.stage!=='closed'}).reduce(function(s,l){return s+l.value},0);
+  var mrr=leads.filter(function(l){return l.stage==='closed'}).reduce(function(s,l){return s+l.value},0);
+  var today=new Date().toISOString().split('T')[0];
+  var due=leads.filter(function(l){return l.followup&&l.followup<=today}).length;
+  document.getElementById('mrr-val').textContent='$'+mrr.toLocaleString();
+  document.getElementById('lead-count').textContent=total;
+  document.getElementById('pipe-val').textContent='$'+pipeVal.toLocaleString();
+  document.getElementById('followup-count').textContent=due;
+  document.getElementById('lead-delta').textContent=total>0?total+' in pipeline':'Add your first lead';
+  document.getElementById('followup-label').textContent=due>0?due+' need follow-up':'Nothing due today';
+  var pct=Math.min(Math.round(mrr/5000*100),100);
+  document.getElementById('mrr-progress').style.width=pct+'%';
+  var closed=leads.filter(function(l){return l.stage==='closed'}).length;
+  var html='';
+  for(var i=0;i<10;i++){html+='<div style="width:20px;height:20px;border-radius:50%;background:'+(i<closed?'#0a0a0a':'var(--bg-secondary)')+';border:0.5px solid '+(i<closed?'#0a0a0a':'var(--border)')+'"></div>';}
+  document.getElementById('retainer-dots').innerHTML=html;
+  document.getElementById('pipe-badge').textContent=leads.filter(function(l){return l.stage!=='closed'}).length;
+}
+
+function renderPipeline(){
+  ['contacted','interested','proposal','closed'].forEach(function(s){
+    var els=leads.filter(function(l){return l.stage===s});
+    var cont=document.getElementById('stage-'+s);
+    var col=document.getElementById('col-'+s);
+    if(col)col.textContent=els.length;
+    if(!cont)return;
+    if(!els.length){cont.innerHTML='<div style="font-size:12px;color:var(--text-tertiary);text-align:center;padding:16px 0">No leads here</div>';return;}
+    cont.innerHTML=els.map(function(l){return '<div class="deal-card" onclick="moveLead('+l.id+')"><div class="deal-name">'+l.biz+'</div><div class="deal-meta">'+l.name+' · '+l.source+'</div>'+(l.value?'<div class="deal-value">$'+l.value.toLocaleString()+'/mo</div>':'')+'</div>';}).join('');
+  });
+}
+
+function moveLead(id){
+  var order=['contacted','interested','proposal','closed'];
+  var lead=leads.find(function(l){return l.id===id});
+  if(!lead)return;
+  var idx=order.indexOf(lead.stage);
+  if(idx<order.length-1){
+    lead.stage=order[idx+1];
+    if(lead.stage==='closed')addActivity('deal','Closed deal: '+lead.biz+' — $'+lead.value+'/mo','just now');
+    else addActivity('check','Moved '+lead.biz+' to '+lead.stage,'just now');
+    saveData();updateDashboard();renderPipeline();renderLeads();
+  }
+}
+
+function renderLeads(){
+  var tbody=document.getElementById('leads-table');
+  if(!leads.length){tbody.innerHTML='<tr><td colspan="6" style="text-align:center;padding:32px;color:var(--text-secondary)">No leads yet</td></tr>';return;}
+  var sc={contacted:'badge-gray',interested:'badge-blue',proposal:'badge-amber',closed:'badge-green'};
+  tbody.innerHTML=leads.map(function(l){return '<tr onclick="moveLead('+l.id+')" title="Click to advance stage"><td>'+l.name+'</td><td>'+l.biz+'</td><td><span class="badge '+sc[l.stage]+'">'+l.stage+'</span></td><td>'+(l.value?'$'+l.value.toLocaleString():'—')+'</td><td>'+(l.followup||'—')+'</td><td>'+l.source+'</td></tr>';}).join('');
+}
+
+function switchTab(section,tab,el){
+  document.querySelectorAll('#page-'+section+' .tab').forEach(function(t){t.classList.remove('active')});
+  el.classList.add('active');
+  ['instagram','email','followup'].forEach(function(t){var e=document.getElementById(section+'-'+t);if(e)e.style.display='none';});
+  var show=document.getElementById(section+'-'+tab);
+  if(show)show.style.display='block';
+}
+
+function markDone(id,btn){
+  var el=document.getElementById(id);
+  if(!el)return;
+  el.classList.add('done');
+  el.innerHTML='<i class="ti ti-check" style="font-size:13px"></i>';
+  btn.remove();
+}
+
+function updateProposal(){
+  var client=document.getElementById('prop-client').value||'[Client Name]';
+  var price=document.getElementById('prop-price').value;
+  var spend=document.getElementById('prop-spend').value;
+  document.getElementById('prev-title').textContent='Proposal — '+client;
+  document.getElementById('prev-service').textContent=document.getElementById('prop-service').value;
+  document.getElementById('prev-price').textContent=(price?'$'+parseInt(price).toLocaleString():'$—')+'/month retainer'+(spend?' + $'+parseInt(spend).toLocaleString()+' ad spend':'');
+  document.getElementById('prev-term').textContent=document.getElementById('prop-term').value;
+  document.getElementById('prev-deliverables').textContent=document.getElementById('prop-deliverables').value||'Fill in deliverables above';
+}
+
+function generateReport(){
+  var spend=parseFloat(document.getElementById('rep-spend').value)||0;
+  var revenue=parseFloat(document.getElementById('rep-revenue').value)||0;
+  var impr=parseFloat(document.getElementById('rep-impr').value)||0;
+  var clicks=parseFloat(document.getElementById('rep-clicks').value)||0;
+  var leadsN=parseFloat(document.getElementById('rep-leads2').value)||0;
+  var client=document.getElementById('rep-client').value||'Client';
+  var period=document.getElementById('rep-period').value||'this period';
+  document.getElementById('rp-roas').textContent=spend>0?(revenue/spend).toFixed(2)+'x':'—';
+  document.getElementById('rp-ctr').textContent=impr>0?((clicks/impr)*100).toFixed(2)+'%':'—';
+  document.getElementById('rp-cpl2').textContent=leadsN>0?'$'+(spend/leadsN).toFixed(2):'—';
+  document.getElementById('rp-leads').textContent=Math.round(leadsN);
+  document.getElementById('rp-headline').textContent=client+' · '+period+(revenue?' — $'+revenue.toLocaleString()+' generated on $'+spend.toLocaleString()+' spend':'');
+  document.getElementById('rp-worked-out').textContent=document.getElementById('rep-worked').value||'—';
+  document.getElementById('rp-next-out').textContent=document.getElementById('rep-next').value||'—';
+  document.getElementById('report-preview').style.display='block';
+}
+
+function saveData(){
+  try{localStorage.setItem('sa_leads',JSON.stringify(leads));localStorage.setItem('sa_activity',JSON.stringify(activityLog));}catch(e){}
+}
+
+function loadData(){
+  try{
+    var l=localStorage.getItem('sa_leads');if(l)leads=JSON.parse(l);
+    var a=localStorage.getItem('sa_activity');if(a)activityLog=JSON.parse(a);
+  }catch(e){}
+}
+
+loadData();updateDashboard();renderActivity();
+</script>
+</body>
+</html>
